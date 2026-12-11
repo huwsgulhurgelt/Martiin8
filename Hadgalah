@@ -1,33 +1,511 @@
-<html>
+
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<title>HTML</title>
-<!--ene text in comment yum-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHAT SIMULATOR</title>
+
 <style>
-body {
-background-color: #f2f2f2;   
+* {
+    box-sizing: border-box;
 }
 
-h1 {
-background-color:#e0e0e0;
-padding: 10px;
-border-radius: 100px;
-text-align: center;
+body {
+    margin: 0;
+    background: #000;
+    color: white;
+    font-family: "Courier New", monospace;
+    min-height: 100vh;
+    padding: 25px;
+}
+
+h1, h2 {
+    font-weight: normal;
+    letter-spacing: 3px;
+}
+
+header {
+    text-align: center;
+    padding: 15px;
+    border-bottom: 1px solid #333;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    font-size: 22px;
+}
+
+header p {
+    color: #666;
+    font-size: 11px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+.panel {
+    border: 1px solid #333;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+input, textarea, select {
+    background: #050505;
+    border: 1px solid #444;
+    color: white;
+    padding: 12px;
+    width: 100%;
+    font-family: inherit;
+    outline: none;
+    margin: 7px 0 15px;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: white;
+}
+
+button {
+    background: #fff;
+    color: black;
+    border: none;
+    padding: 11px 17px;
+    font-family: inherit;
+    cursor: pointer;
+    margin: 4px;
+}
+
+button:hover {
+    background: #aaa;
+}
+
+.secondary {
+    background: #171717;
+    color: white;
+    border: 1px solid #444;
+}
+
+.character-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.character {
+    border: 1px solid #444;
+    padding: 8px 12px;
+    font-size: 12px;
+}
+
+.chat-window {
+    height: 420px;
+    overflow-y: auto;
+    background: #000;
+    border: 1px solid #333;
+    padding: 20px;
+}
+
+.message {
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.message .name {
+    color: #888;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.message .content {
+    color: white;
+    font-size: 15px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    text-shadow: 0 0 1px white;
+}
+
+.message.system {
+    color: #666;
+    font-size: 12px;
+    text-align: center;
+    margin: 20px 0;
+}
+
+#aftermath {
+    display: none;
+    white-space: pre-wrap;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    color: #ddd;
+    background: #050505;
+    border: 1px solid #333;
+    padding: 20px;
+    min-height: 150px;
+}
+
+.small {
+    color: #666;
+    font-size: 11px;
+}
+
+.hidden {
+    display: none;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    .panel {
+        padding: 12px;
+    }
+
+    .chat-window {
+        height: 55vh;
+    }
 }
 </style>
 </head>
-<body>  
-<h1>html гэж юу вэ</h1>
 
-<b>HTML</b> нь HyperText Markup Language гэх үгний товчлол юм
-HTML нь вэб хуудас үүсгэхэд ашиглагддаг стандарт хэл юм. Энэ нь хөтөч дээр текст, зураг, холбоос болон бусад контентыг хэрхэн харуулахыг зааварчилдаг
+<body>
 
-<h2>html ийг хэн бүтээсэн бэ?</h2>
-html ийг Tim Berners-Lee зохион бүтээсэн юм.
+<header>
+    <h1>CHAT SIMULATOR</h1>
+    <p>AN INTERACTIVE DIALOGUE EXPERIMENT</p>
+</header>
 
-<h2>html хэзээ бүтээгдсэн бэ?</h2>
-html нь анх 1991 онд бүтээгдсэн.
+<div class="container">
 
-<h2>html яагаад чухал вэ?</h2>
-html нь интернэт дэх бүхий л веб саятын суурь болж өгдөг учир.
+    <!-- CHARACTERS -->
+
+    <section class="panel">
+        <h2>01. CHARACTERS</h2>
+
+        <label class="small">CREATE A CHARACTER</label>
+        <input id="characterName"
+               placeholder="Enter character name...">
+
+        <button onclick="addCharacter()">ADD CHARACTER</button>
+
+        <div class="character-list" id="characterList"></div>
+    </section>
+
+
+    <!-- CHAT -->
+
+    <section class="panel">
+        <h2>02. CONVERSATION</h2>
+
+        <label class="small">SPEAKING CHARACTER</label>
+        <select id="speaker">
+            <option value="">Create a character first</option>
+        </select>
+
+        <label class="small">MESSAGE</label>
+        <textarea id="messageInput"
+                  rows="3"
+                  placeholder="Write your dialogue here..."></textarea>
+
+        <button onclick="sendMessage()">SEND MESSAGE</button>
+        <button class="secondary" onclick="addSystemMessage()">
+            ADD EVENT
+        </button>
+
+        <p class="small">
+            TIP: You can write as any character at any time.
+        </p>
+    </section>
+
+
+    <!-- LIVE CHAT -->
+
+    <section class="panel">
+        <h2>03. LIVE CHAT</h2>
+
+        <div class="chat-window" id="chatWindow">
+            <div class="message system">
+                --- CONVERSATION STARTED ---
+            </div>
+        </div>
+
+        <p class="small" id="messageCount">0 MESSAGES</p>
+    </section>
+
+
+    <!-- AFTERMATH -->
+
+    <section class="panel">
+        <h2>04. AFTERMATH</h2>
+
+        <p class="small">
+            YOUR COMPLETE CONVERSATION TRANSCRIPT.
+        </p>
+
+        <button onclick="showAftermath()">VIEW AFTERMATH</button>
+        <button class="secondary" onclick="copyTranscript()">
+            COPY TRANSCRIPT
+        </button>
+
+        <div id="aftermath"></div>
+    </section>
+
+
+    <!-- CONTROLS -->
+
+    <section class="panel">
+        <h2>05. CONTROLS</h2>
+
+        <button class="secondary" onclick="resetChat()">
+            NEW STORY
+        </button>
+
+        <button class="secondary" onclick="downloadTranscript()">
+            EXPORT TXT
+        </button>
+    </section>
+
+</div>
+
+
+<script>
+
+let characters = [];
+let messages = [];
+
+function addCharacter() {
+
+    const input = document.getElementById("characterName");
+    const name = input.value.trim();
+
+    if (!name) return;
+
+    if (characters.includes(name)) {
+        alert("This character already exists.");
+        return;
+    }
+
+    characters.push(name);
+
+    input.value = "";
+
+    updateCharacters();
+}
+
+
+function updateCharacters() {
+
+    const list = document.getElementById("characterList");
+    const speaker = document.getElementById("speaker");
+
+    list.innerHTML = "";
+    speaker.innerHTML = "";
+
+    characters.forEach(name => {
+
+        const element = document.createElement("div");
+        element.className = "character";
+        element.textContent = name;
+
+        list.appendChild(element);
+
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name;
+
+        speaker.appendChild(option);
+
+    });
+
+}
+
+
+function sendMessage() {
+
+    const speaker = document.getElementById("speaker").value;
+    const input = document.getElementById("messageInput");
+    const content = input.value.trim();
+
+    if (!speaker) {
+        alert("Create a character first.");
+        return;
+    }
+
+    if (!content) return;
+
+    messages.push({
+        type: "chat",
+        name: speaker,
+        content: content
+    });
+
+    input.value = "";
+
+    renderChat();
+}
+
+
+function addSystemMessage() {
+
+    const input = document.getElementById("messageInput");
+    const content = input.value.trim();
+
+    if (!content) return;
+
+    messages.push({
+        type: "system",
+        content: content
+    });
+
+    input.value = "";
+
+    renderChat();
+}
+
+
+function renderChat() {
+
+    const window = document.getElementById("chatWindow");
+
+    window.innerHTML = "";
+
+    const start = document.createElement("div");
+    start.className = "message system";
+    start.textContent = "--- CONVERSATION STARTED ---";
+
+    window.appendChild(start);
+
+    messages.forEach(message => {
+
+        const wrapper = document.createElement("div");
+
+        if (message.type === "system") {
+
+            wrapper.className = "message system";
+            wrapper.textContent = "--- " + message.content + " ---";
+
+        } else {
+
+            wrapper.className = "message";
+
+            const name = document.createElement("div");
+            name.className = "name";
+            name.textContent = message.name;
+
+            const content = document.createElement("div");
+            content.className = "content";
+            content.textContent = message.content;
+
+            wrapper.appendChild(name);
+            wrapper.appendChild(content);
+
+        }
+
+        window.appendChild(wrapper);
+
+    });
+
+    window.scrollTop = window.scrollHeight;
+
+    document.getElementById("messageCount").textContent =
+        messages.filter(m => m.type === "chat").length + " MESSAGES";
+}
+
+
+function generateTranscript() {
+
+    let transcript = "=== CHAT TRANSCRIPT ===\n\n";
+
+    messages.forEach(message => {
+
+        if (message.type === "system") {
+
+            transcript += "[ " + message.content + " ]\n\n";
+
+        } else {
+
+            transcript += message.name + ":\n";
+            transcript += message.content + "\n\n";
+
+        }
+
+    });
+
+    transcript += "=== END OF CONVERSATION ===";
+
+    return transcript;
+}
+
+
+function showAftermath() {
+
+    const aftermath = document.getElementById("aftermath");
+
+    aftermath.style.display = "block";
+    aftermath.textContent = generateTranscript();
+
+}
+
+
+function copyTranscript() {
+
+    navigator.clipboard.writeText(generateTranscript())
+        .then(() => alert("Transcript copied!"))
+        .catch(() => alert("Clipboard unavailable. Try exporting instead."));
+
+}
+
+
+function downloadTranscript() {
+
+    const blob = new Blob(
+        [generateTranscript()],
+        { type: "text/plain" }
+    );
+
+    const link = document.createElement("a");
+
+    link.href = URL.createObjectURL(blob);
+    link.download = "chat_story.txt";
+
+    link.click();
+
+    URL.revokeObjectURL(link.href);
+}
+
+
+function resetChat() {
+
+    if (!confirm("Start a new story? All current data will be cleared.")) {
+        return;
+    }
+
+    messages = [];
+    characters = [];
+
+    updateCharacters();
+    renderChat();
+
+    document.getElementById("aftermath").style.display = "none";
+    document.getElementById("messageCount").textContent = "0 MESSAGES";
+}
+
+
+document.getElementById("messageInput").addEventListener(
+    "keydown",
+    function(event) {
+
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            sendMessage();
+        }
+
+    }
+);
+
+</script>
+
 </body>
 </html>
